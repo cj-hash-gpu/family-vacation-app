@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Adventure · Denmark & Iceland</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --dk: #0057A8;
+    --dk-light: #E8F1FB;
+    --is: #2E7D4F;
+    --is-light: #E6F4EC;
+    --neutral: #6B7280;
+    --neutral-light: #F3F4F6;
+    --card-bg: #FFFFFF;
+    --bg: #F0F2F5;
+    --text: #1A1A2E;
+    --text-muted: #6B7280;
+    --transit: #4A90D9;
+    --transit-bg: #EBF4FF;
+    --activity: #2E7D4F;
+    --activity-bg: #E6F4EC;
+    --meal: #D97706;
+    --meal-bg: #FEF3C7;
+    --note: #6B7280;
+    --note-bg: #F3F4F6;
+    --optional: #7C3AED;
+    --optional-bg: #EDE9FE;
+    --booked: #059669;
+    --radius: 12px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: linear-gradient(135deg, #0057A8 0%, #2E7D4F 100%);
+    color: white;
+    padding: 20px 16px 16px;
+    text-align: center;
+  }
+  .app-header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.02em; }
+  .app-header p { font-size: 0.8rem; opacity: 0.85; margin-top: 4px; }
+
+  /* NAV */
+  .nav-wrapper {
+    background: white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-tabs {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 8px 8px;
+    gap: 6px;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid #E5E7EB;
+    background: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .nav-tab:hover { border-color: #9CA3AF; color: var(--text); }
+  .nav-tab.active-dk { background: var(--dk); border-color: var(--dk); color: white; }
+  .nav-tab.active-is { background: var(--is); border-color: var(--is); color: white; }
+  .nav-tab.active-neutral { background: var(--text); border-color: var(--text); color: white; }
+
+  /* MAIN CONTENT */
+  .main { max-width: 700px; margin: 0 auto; padding: 16px; }
+
+  .day-view { display: none; }
+  .day-view.active { display: block; }
+
+  /* DAY HEADER */
+  .day-header {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--dk);
+  }
+  .day-header.iceland { border-left-color: var(--is); }
+  .day-header.neutral { border-left-color: var(--neutral); }
+  .day-title { font-size: 1.1rem; font-weight: 700; }
+  .day-subtitle { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+  /* HOTEL BANNER */
+  .hotel-banner {
+    background: var(--neutral-light);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: var(--shadow);
+  }
+  .hotel-info { font-size: 0.82rem; }
+  .hotel-label { font-weight: 600; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .hotel-name { color: var(--text); margin-top: 2px; }
+  .map-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--dk);
+    color: white;
+    text-decoration: none;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: opacity 0.2s;
+  }
+  .map-btn:hover { opacity: 0.85; }
+  .map-btn.green { background: var(--is); }
+  .map-btn.gray { background: var(--neutral); }
+
+  /* ACTIVITY CARDS */
+  .activity-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .card-time {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+    min-width: 70px;
+  }
+  .booked-badge {
+    background: #D1FAE5;
+    color: var(--booked);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .type-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .type-transit { background: var(--transit-bg); color: var(--transit); }
+  .type-activity { background: var(--activity-bg); color: var(--activity); }
+  .type-meal { background: var(--meal-bg); color: var(--meal); }
+  .type-note { background: var(--note-bg); color: var(--note); }
+  .type-optional { background: var(--optional-bg); color: var(--optional); }
+
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .card-notes {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .maps-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--dk-light);
+    color: var(--dk);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .maps-link:hover { background: #d0e6f7; }
+  .maps-link.green { background: var(--is-light); color: var(--is); }
+  .maps-link.green:hover { background: #c8ebd7; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 16px 0 8px;
+    padding-left: 2px;
+  }
+
+  /* OVERVIEW TABLE */
+  .overview-table {
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .overview-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .overview-table th {
+    background: #1A1A2E;
+    color: white;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .overview-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #F0F2F5;
+    vertical-align: top;
+    line-height: 1.4;
+  }
+  .overview-table tr:last-child td { border-bottom: none; }
+  .overview-table tr:nth-child(even) td { background: #FAFAFA; }
+  .flag { font-size: 1.1em; }
+
+  /* BOOK IN ADVANCE */
+  .booking-card {
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+  }
+  .booking-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #F0F2F5;
+  }
+  .booking-row:last-child { border-bottom: none; }
+  .booking-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .booking-check.booked { background: #D1FAE5; color: var(--booked); font-weight: 700; }
+  .booking-check.pending { background: #FEE2E2; color: #DC2626; font-weight: 700; }
+  .booking-info { flex: 1; }
+  .booking-name { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+  .booking-when { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+  .booking-note { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; font-style: italic; }
+
+  /* TIPS ACCORDION */
+  .tip-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .tip-header {
+    padding: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    user-select: none;
+  }
+  .tip-header:hover { background: #FAFAFA; }
+  .tip-topic { font-size: 0.9rem; font-weight: 700; }
+  .tip-chevron { font-size: 0.8rem; color: var(--text-muted); transition: transform 0.2s; }
+  .tip-card.open .tip-chevron { transform: rotate(180deg); }
+  .tip-body {
+    display: none;
+    padding: 0 14px 14px;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    border-top: 1px solid #F0F2F5;
+    padding-top: 12px;
+  }
+  .tip-card.open .tip-body { display: block; }
+
+  /* HERO CARD for overview */
+  .hero-card {
+    background: linear-gradient(135deg, #0057A8, #2E7D4F);
+    color: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .hero-card h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 4px; }
+  .hero-card p { font-size: 0.85rem; opacity: 0.9; line-height: 1.5; }
+  .hero-stats {
+    display: flex;
+    gap: 16px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .val { font-size: 1.4rem; font-weight: 800; }
+  .hero-stat .lbl { font-size: 0.7rem; opacity: 0.8; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>🗺️ Family Adventure · Denmark & Iceland</h1>
+  <p>May 30 – June 8, 2025 &nbsp;·&nbsp; 2 adults · 2 kids (ages 10 &amp; 6)</p>
+</div>
+
+<div class="nav-wrapper">
+  <div class="nav-tabs" id="navTabs">
+    <button class="nav-tab" data-view="overview" data-country="neutral">Overview</button>
+    <button class="nav-tab" data-view="may30" data-country="dk">May 30</button>
+    <button class="nav-tab" data-view="may31" data-country="dk">May 31</button>
+    <button class="nav-tab" data-view="jun1" data-country="dk">Jun 1</button>
+    <button class="nav-tab" data-view="jun2" data-country="dk">Jun 2</button>
+    <button class="nav-tab" data-view="jun3" data-country="dk">Jun 3</button>
+    <button class="nav-tab" data-view="jun4" data-country="is">Jun 4</button>
+    <button class="nav-tab" data-view="jun5" data-country="is">Jun 5</button>
+    <button class="nav-tab" data-view="jun6" data-country="is">Jun 6</button>
+    <button class="nav-tab" data-view="jun7" data-country="is">Jun 7</button>
+    <button class="nav-tab" data-view="jun8" data-country="is">Jun 8</button>
+    <button class="nav-tab" data-view="tips" data-country="neutral">Tips</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- OVERVIEW -->
+  <div class="day-view" id="view-overview">
+    <div class="hero-card">
+      <h2>🇩🇰 Copenhagen · Billund &nbsp;→&nbsp; 🇮🇸 Iceland</h2>
+      <p>Copenhagen · Billund · South Coast · Reykjavík</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="val">10</div><div class="lbl">Days</div></div>
+        <div class="hero-stat"><div class="val">4</div><div class="lbl">Hotels</div></div>
+        <div class="hero-stat"><div class="val">3</div><div class="lbl">Countries</div></div>
+        <div class="hero-stat"><div class="val">4</div><div class="lbl">Travelers</div></div>
+      </div>
+    </div>
+
+    <div class="section-label">Destinations</div>
+    <div class="overview-table">
+      <table>
+        <thead>
+          <tr><th>Destination</th><th>Dates</th><th>Hotel</th><th>Highlights</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="flag">🇩🇰</span> Copenhagen</td>
+            <td>May 30 – Jun 2</td>
+            <td>One Hotel, Krystalgade 22</td>
+            <td>Round Tower · Rosenborg · Canal Boat · Tivoli · Experimentarium</td>
+          </tr>
+          <tr>
+            <td><span class="flag">🇩🇰</span> Billund</td>
+            <td>Jun 2 – 3</td>
+            <td>Legoland Castle Hotel</td>
+            <td>Legoland · Lego House</td>
+          </tr>
+          <tr>
+            <td><span class="flag">🇮🇸</span> Reykjavík</td>
+            <td>Jun 3–5 &amp; Jun 7–8</td>
+            <td>Reykjavík Residence; Sandhotel</td>
+            <td>Perlan · Puffin Boat · Lava Tunnel · Waterfalls</td>
+          </tr>
+          <tr>
+            <td><span class="flag">🇮🇸</span> South Coast / Vík</td>
+            <td>Jun 5 – 7</td>
+            <td>Black Beach Suites</td>
+            <td>Reynisfjara · Dyrholaey · Horse Ride · Lava Show · Secret Lagoon · Geysir</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">Book in Advance</div>
+    <div class="booking-card">
+      <div class="booking-row">
+        <div class="booking-check booked">✓</div>
+        <div class="booking-info">
+          <div class="booking-name">Lego House</div>
+          <div class="booking-when">June 2 · lego.com/legohouse</div>
+          <div class="booking-note">Timed entry — sells out</div>
+        </div>
+      </div>
+      <div class="booking-row">
+        <div class="booking-check booked">✓</div>
+        <div class="booking-info">
+          <div class="booking-name">Raufarhólshellir Lava Tunnel Bus</div>
+          <div class="booking-when">June 4, 1pm bus · thelavatunnel.is</div>
+          <div class="booking-note">Bus departs city 1pm, returns 4pm</div>
+        </div>
+      </div>
+      <div class="booking-row">
+        <div class="booking-check booked">✓</div>
+        <div class="booking-info">
+          <div class="booking-name">Puffin Boat Tour</div>
+          <div class="booking-when">June 5, 10am · elding.is</div>
+          <div class="booking-note">Standard wooden boat ONLY — not the RIB</div>
+        </div>
+      </div>
+      <div class="booking-row">
+        <div class="booking-check booked">✓</div>
+        <div class="booking-info">
+          <div class="booking-name">Vík Horse Adventure</div>
+          <div class="booking-when">June 6, arrive 3:45pm · vikhorseadventure.is</div>
+          <div class="booking-note">Classic + Family tours together</div>
+        </div>
+      </div>
+      <div class="booking-row">
+        <div class="booking-check booked">✓</div>
+        <div class="booking-info">
+          <div class="booking-name">Lava Show Vík</div>
+          <div class="booking-when">June 6, 7pm · lavashow.com/vik</div>
+          <div class="booking-note">Evening show — book this slot specifically</div>
+        </div>
+      </div>
+      <div class="booking-row">
+        <div class="booking-check booked">✓</div>
+        <div class="booking-info">
+          <div class="booking-name">Secret Lagoon</div>
+          <div class="booking-when">June 7, 10am · secretlagoon.is</div>
+        </div>
+      </div>
+      <div class="booking-row">
+        <div class="booking-check booked">✓</div>
+        <div class="booking-info">
+          <div class="booking-name">Train CPH → Vejle</div>
+          <div class="booking-when">June 1, ~7:30pm · dsb.dk</div>
+          <div class="booking-note">Booked as refundable</div>
+        </div>
+      </div>
+      <div class="booking-row">
+        <div class="booking-check pending">!</div>
+        <div class="booking-info">
+          <div class="booking-name">Tivoli Gardens</div>
+          <div class="booking-when">May 31 · tivoli.dk</div>
+          <div class="booking-note">Book entry online to skip queue</div>
+        </div>
+      </div>
+      <div class="booking-row">
+        <div class="booking-check pending">!</div>
+        <div class="booking-info">
+          <div class="booking-name">Experimentarium</div>
+          <div class="booking-when">June 1 · experimentarium.dk</div>
+        </div>
+      </div>
+      <div class="booking-row">
+        <div class="booking-check pending">?</div>
+        <div class="booking-info">
+          <div class="booking-name">FlyOver Iceland (optional)</div>
+          <div class="booking-when">June 4 if desired · flyovericeland.com</div>
+          <div class="booking-note">Near Old Harbour — spontaneous decision ok</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAY 30 -->
+  <div class="day-view" id="view-may30">
+    <div class="day-header">
+      <div class="day-title">🇩🇰 Friday May 30 — Copenhagen Arrival</div>
+      <div class="day-subtitle">Fly SFO → PDX → KEF → CPH</div>
+    </div>
+    <div class="hotel-banner">
+      <div class="hotel-info">
+        <div class="hotel-label">🏨 Tonight's Hotel</div>
+        <div class="hotel-name">One Hotel · Krystalgade 22, Copenhagen</div>
+      </div>
+      <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=One+Hotel+Krystalgade+22+Copenhagen" target="_blank">📍 Map</a>
+    </div>
+
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~3:00 PM PDX</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Flight SFO → PDX &nbsp;(Alaska 1302, ~1.5 hrs)</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">PDX Airport</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">Dinner at PDX Airport</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~7pm PDX</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Flight PDX → KEF &nbsp;(FI 662, ~7.5 hrs)</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">Morning KEF</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">Land at KEF — Quick Breakfast</div>
+      <div class="card-notes">KEF airport, quick layover — grab something to go.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~10:45 AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Flight KEF → CPH &nbsp;(FI 208, ~2 hrs)</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~3:55 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Land at Copenhagen Airport (CPH)</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Copenhagen+Airport+CPH+Denmark" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~5:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Metro M2 to City Center or Uber</div>
+      <div class="card-notes">~15 min to Kongens Nytorv → short walk to hotel.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~5:30 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Check In — One Hotel</div>
+      <div class="card-notes">Krystalgade 22 — heart of the Latin Quarter.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=One+Hotel+Krystalgade+22+Copenhagen" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">Evening</span></div>
+      <div class="card-title-row"><span class="type-badge type-note">📌 Note</span></div>
+      <div class="card-title">Easy Dinner Near Hotel</div>
+      <div class="card-notes">Latin Quarter has great casual options steps from the door. Early night — jet lag is real.</div>
+    </div>
+  </div>
+
+  <!-- MAY 31 -->
+  <div class="day-view" id="view-may31">
+    <div class="day-header">
+      <div class="day-title">🇩🇰 Sunday May 31 — Castles, Canals &amp; Tivoli</div>
+      <div class="day-subtitle">Copenhagen Day 1</div>
+    </div>
+    <div class="hotel-banner">
+      <div class="hotel-info">
+        <div class="hotel-label">🏨 Tonight's Hotel</div>
+        <div class="hotel-name">One Hotel · Krystalgade 22, Copenhagen</div>
+      </div>
+      <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=One+Hotel+Krystalgade+22+Copenhagen" target="_blank">📍 Map</a>
+    </div>
+
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">10:00 AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Round Tower (Rundetårn)</div>
+      <div class="card-notes">2 min from hotel — spiral ramp to rooftop panoramic views over the city.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Rundetårn+Round+Tower+Copenhagen" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">11:30 AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">Torvehallerne Food Market — Lunch</div>
+      <div class="card-notes">Smørrebrød at Hallernes — classic Danish open-faced rye sandwich. 10 min walk from hotel.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Torvehallerne+Food+Market+Copenhagen" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">1:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Rosenborg Castle</div>
+      <div class="card-notes">Real Crown Jewels, suits of armor & thrones — far more exciting for kids than it sounds. 90 min.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Rosenborg+Castle+Copenhagen" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">3:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Canal Boat Tour (Nettobådene)</div>
+      <div class="card-notes">1-hour narrated tour from Nyhavn — covers Little Mermaid, Amalienborg, Opera House. Buy tickets at dock.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Nettobådene+Canal+Boat+Nyhavn+Copenhagen" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">4:30 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Nyhavn Stroll + Ice Cream</div>
+      <div class="card-notes">Iconic colored canal houses after the boat tour.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Nyhavn+Copenhagen" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">5:30 PM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Tivoli Gardens</div>
+      <div class="card-notes">World's 2nd oldest amusement park — magical in the long May evening. Open until 10pm. Rides sold separately — wristband worth it for two kids.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Tivoli+Gardens+Copenhagen" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- JUNE 1 -->
+  <div class="day-view" id="view-jun1">
+    <div class="day-header">
+      <div class="day-title">🇩🇰 Monday June 1 — Experimentarium &amp; Evening Train</div>
+      <div class="day-subtitle">Copenhagen Day 2</div>
+    </div>
+    <div class="hotel-banner">
+      <div class="hotel-info">
+        <div class="hotel-label">🏨 Tonight: Departing by Train</div>
+        <div class="hotel-name">Legoland Castle Hotel · Billund (check in tomorrow)</div>
+      </div>
+      <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Legoland+Castle+Hotel+Billund+Denmark" target="_blank">📍 Map</a>
+    </div>
+
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~9:15 AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">S-Train to Hellerup</div>
+      <div class="card-notes">S-train from Nørreport (line C or H) ~10 min → short walk to Experimentarium.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Nørreport+Station+Copenhagen" target="_blank">📍 Nørreport Station</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">9:30 AM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Experimentarium</div>
+      <div class="card-notes">Hands-on science museum — interactive exhibits on physics, biology & the human body. Rooftop climbing structure with harbor views.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Experimentarium+Hellerup+Copenhagen" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~1:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">S-Train Back to City Center</div>
+      <div class="card-notes">~10 min back to Nørreport.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">1:30 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">Torvehallerne — Lunch &amp; Train Snacks</div>
+      <div class="card-notes">Good spot to pick up train snacks too.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Torvehallerne+Food+Market+Copenhagen" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">3:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Christiansborg Tower</div>
+      <div class="card-notes">Tallest tower in Copenhagen, completely FREE. 360° views.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Christiansborg+Tower+Copenhagen" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~4:30 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Open Evening — Strøget Shopping &amp; Dinner</div>
+      <div class="card-notes">5 min walk from hotel.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Strøget+Copenhagen" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~7:30 PM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Train Copenhagen → Vejle</div>
+      <div class="card-notes">Booked via DSB app as refundable. Then taxi to Billund (~20 min).</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Copenhagen+Central+Station" target="_blank">📍 CPH Central Station</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- JUNE 2 -->
+  <div class="day-view" id="view-jun2">
+    <div class="day-header">
+      <div class="day-title">🇩🇰 Tuesday June 2 — Lego House</div>
+      <div class="day-subtitle">Billund Day</div>
+    </div>
+    <div class="hotel-banner">
+      <div class="hotel-info">
+        <div class="hotel-label">🏨 Tonight's Hotel</div>
+        <div class="hotel-name">Legoland Castle Hotel · Billund</div>
+      </div>
+      <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Legoland+Castle+Hotel+Billund+Denmark" target="_blank">📍 Map</a>
+    </div>
+
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~7:00 AM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Train Copenhagen → Vejle</div>
+      <div class="card-notes">DSB app · booked as refundable.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Copenhagen+Central+Station" target="_blank">📍 CPH Central Station</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~9:45 AM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Taxi Vejle → Billund</div>
+      <div class="card-notes">Bus also an option but slower.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">11:30 AM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Lego House Entry</div>
+      <div class="card-notes">The Home of the Brick — creative, hands-on experiences very different from Legoland. Timed entry booked at lego.com/legohouse.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Lego+House+Billund+Denmark" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~12:45 PM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">Lego House Mini Chef — Lunch</div>
+      <div class="card-notes">Interactive lunch served by robots. Booked.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~4:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Lego House Closes</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">Evening</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">Dinner</div>
+      <div class="card-notes">Billund Gastropub or at hotel.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">💡 Tip</span></div>
+      <div class="card-title-row"><span class="type-badge type-note">📌 Note</span></div>
+      <div class="card-title">Arrange bags with bellhop</div>
+      <div class="card-notes">WOW Park is open 10–5 if ambitious.</div>
+    </div>
+  </div>
+
+  <!-- JUNE 3 -->
+  <div class="day-view" id="view-jun3">
+    <div class="day-header">
+      <div class="day-title">🇩🇰→🇮🇸 Wednesday June 3 — Legoland &amp; Fly to Iceland</div>
+      <div class="day-subtitle">Legoland Billund → Flight to Reykjavík</div>
+    </div>
+    <div class="hotel-banner">
+      <div class="hotel-info">
+        <div class="hotel-label">🏨 Tonight's Hotel</div>
+        <div class="hotel-name">Reykjavík Residence Hotel · Iceland</div>
+      </div>
+      <a class="map-btn green" href="https://www.google.com/maps/search/?api=1&query=Reykjavík+Residence+Hotel+Iceland" target="_blank">📍 Map</a>
+    </div>
+
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">10:00 AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Legoland Billund Opens</div>
+      <div class="card-notes">Full day — rides, Miniland, water play, shows. Closes 5pm.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Legoland+Billund+Denmark" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">5:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Legoland Closes — Head to Airport</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~5:15 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Bus or Taxi to Billund Airport</div>
+      <div class="card-notes">BLL is ~10 min from Lego House by taxi. Allow extra time for check-in.</div>
+      <div class="card-footer">
+        <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=Billund+Airport+BLL+Denmark" target="_blank">📍 Billund Airport</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~7:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">Check In + Dinner at Airport</div>
+      <div class="card-notes">Or dinner earlier in Billund / at hotel before heading to airport.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~10:30 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Fly BLL → KEF &nbsp;(FI 275, ~2.5 hrs)</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~11:30 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Arrive KEF → Transfer to Reykjavík</div>
+      <div class="card-notes">~45 min from Keflavík Airport. Just check in and sleep.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">💡 Tip</span></div>
+      <div class="card-title-row"><span class="type-badge type-note">📌 Note</span></div>
+      <div class="card-title">Arrange bags with bellhop before leaving hotel</div>
+    </div>
+  </div>
+
+  <!-- JUNE 4 -->
+  <div class="day-view" id="view-jun4">
+    <div class="day-header iceland">
+      <div class="day-title">🇮🇸 Thursday June 4 — Reykjavík Day 1</div>
+      <div class="day-subtitle">Easy Start · Perlan · Lava Tunnel</div>
+    </div>
+    <div class="hotel-banner">
+      <div class="hotel-info">
+        <div class="hotel-label">🏨 Tonight's Hotel</div>
+        <div class="hotel-name">Reykjavík Residence Hotel · Iceland</div>
+      </div>
+      <a class="map-btn green" href="https://www.google.com/maps/search/?api=1&query=Reykjavík+Residence+Hotel+Iceland" target="_blank">📍 Map</a>
+    </div>
+
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">Morning</span></div>
+      <div class="card-title-row"><span class="type-badge type-note">📌 Note</span></div>
+      <div class="card-title">Late Start — Recover from Arrival</div>
+      <div class="card-notes">Slow breakfast, no rush. Jet lag is real.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~10:00 AM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Perlan Museum</div>
+      <div class="card-notes">Ice cave, volcano show, Northern Lights exhibit & 360° views. Easily 2 hrs with kids. Book at perlan.is.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Perlan+Museum+Reykjavík+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">12:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">Lunch at Museum or Near Bus Pickup</div>
+      <div class="card-notes">Museum has a restaurant and a café.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~12:45 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Walk to Lava Tunnel Bus Pickup</div>
+      <div class="card-notes">Confirm exact departure location when booking.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">1:00 PM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Lava Tunnel Bus Tour Departs</div>
+      <div class="card-notes">Bus from Reykjavík → Raufarhólshellir. Helmets & gear provided. 5,200-year-old volcanic tube. 0–4°C inside — keep a warm layer accessible. Book at thelavatunnel.is.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Raufarhólshellir+Lava+Tunnel+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~4:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Bus Returns to Reykjavík</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">Evening</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Free Evening in Reykjavík</div>
+      <div class="card-notes">Wander Laugavegur, ice cream, dinner. Early night before the big drive day tomorrow.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Laugavegur+Street+Reykjavík+Iceland" target="_blank">📍 Laugavegur Street</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">Optional</span></div>
+      <div class="card-title-row"><span class="type-badge type-optional">⭐ Optional</span></div>
+      <div class="card-title">FlyOver Iceland</div>
+      <div class="card-notes">Old Harbour — easy to drop in spontaneously. flyovericeland.com</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=FlyOver+Iceland+Old+Harbour+Reykjavík" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">🌅 Tip</span></div>
+      <div class="card-title-row"><span class="type-badge type-note">📌 Note</span></div>
+      <div class="card-title">Midnight Sun Reminder</div>
+      <div class="card-notes">June = nearly 24-hour daylight. Bring blackout sleep masks for the kids — the bright nights will fool everyone's internal clock.</div>
+    </div>
+  </div>
+
+  <!-- JUNE 5 -->
+  <div class="day-view" id="view-jun5">
+    <div class="day-header iceland">
+      <div class="day-title">🇮🇸 Friday June 5 — Drive to Vík</div>
+      <div class="day-subtitle">Puffins · Rental Car · Seljalandsfoss · Skógafoss</div>
+    </div>
+    <div class="hotel-banner">
+      <div class="hotel-info">
+        <div class="hotel-label">🏨 Tonight's Hotel</div>
+        <div class="hotel-name">Black Beach Suites · Vík, Iceland</div>
+      </div>
+      <a class="map-btn green" href="https://www.google.com/maps/search/?api=1&query=Black+Beach+Suites+Vík+Iceland" target="_blank">📍 Map</a>
+    </div>
+
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~9:45 AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Walk to Old Harbour</div>
+      <div class="card-notes">Elding ticket office at Ægisgarður 5c. Arrive 15 min before departure.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Ægisgarður+5c+Reykjavík+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">10:00 AM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Puffin Boat Tour</div>
+      <div class="card-notes">1-hour tour to puffin islands. Standard wooden boat ONLY — NOT the RIB (age 10+ min). 6-yr-old rides FREE on Elding. Book at elding.is.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~11:30 AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Pick Up Rental Car</div>
+      <div class="card-notes">Fiskislóð 22, 101 Reykjavík.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Fiskislóð+22+101+Reykjavík+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~12:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">Grab-and-Go Lunch</div>
+      <div class="card-notes">Quick stop before hitting the road — bakery or supermarket near car hire.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~12:30 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Depart Reykjavík East on Route 1</div>
+      <div class="card-notes">~1 hr 50 min to Seljalandsfoss.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~2:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Seljalandsfoss Waterfall</div>
+      <div class="card-notes">Walk BEHIND the waterfall — magical for kids! Waterproof jackets & shoes essential. You WILL get wet.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Seljalandsfoss+Waterfall+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~3:45 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Skógafoss Waterfall</div>
+      <div class="card-notes">One of Iceland's most powerful waterfalls. Rainbows common in June. Staircase climbable for both kids.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Skógafoss+Waterfall+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~5:30 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Arrive Vík — Check In</div>
+      <div class="card-notes">Dinner at The Soup Company or Halldórskaffi.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Black+Beach+Suites+Vík+Iceland" target="_blank">📍 Black Beach Suites</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- JUNE 6 -->
+  <div class="day-view" id="view-jun6">
+    <div class="day-header iceland">
+      <div class="day-title">🇮🇸 Saturday June 6 — Vík Day</div>
+      <div class="day-subtitle">Beaches · Puffins · Horses · Lava Show</div>
+    </div>
+    <div class="hotel-banner">
+      <div class="hotel-info">
+        <div class="hotel-label">🏨 Tonight's Hotel</div>
+        <div class="hotel-name">Black Beach Suites · Vík, Iceland</div>
+      </div>
+      <a class="map-btn green" href="https://www.google.com/maps/search/?api=1&query=Black+Beach+Suites+Vík+Iceland" target="_blank">📍 Map</a>
+    </div>
+
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">9:00 AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Reynisfjara Black Sand Beach</div>
+      <div class="card-notes">Iceland's famous black sand beach — hexagonal basalt columns. ⚠️ NEVER turn your back on the waves. Check safetravel.is before heading out.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Reynisfjara+Black+Sand+Beach+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">10:45 AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Dyrholaey Lighthouse &amp; Viewpoint</div>
+      <div class="card-notes">Clifftop views of black sand coast & sea stacks. Best chance of spotting puffins — look early before they head to sea. Lighthouse may be restricted before July.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Dyrholaey+Lighthouse+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">12:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">Lunch in Vík</div>
+      <div class="card-notes">Relaxed lunch in town — good gap before the afternoon.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Vík+í+Mýrdal+Iceland" target="_blank">📍 Vík Town</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">Afternoon</span></div>
+      <div class="card-title-row"><span class="type-badge type-note">📌 Note</span></div>
+      <div class="card-title">Free Time / Rest</div>
+      <div class="card-notes">Downtime for the kids. Walk around town, grab ice cream, or simply rest at the accommodation.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">3:45 PM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Arrive Vík Horse Adventure</div>
+      <div class="card-notes">Access via the Orkan petrol station opposite Hotel Kría — ignore SatNav. Arrive 15 min early.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Smiðjuvegur+6+Vík+Iceland" target="_blank">📍 Smiðjuvegur 6, Vík</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">4:00–4:45 PM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Horse Ride on the Beach</div>
+      <div class="card-notes">Classic Tour (1 hr) for adults + 10-yr-old, Family Tour (30 min) for 6-yr-old — run simultaneously. Black sand beach with sea stacks backdrop.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~5:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">Back to Accommodation — Freshen Up &amp; Dinner</div>
+      <div class="card-notes">Two hours before the Lava Show. Dinner or snack now.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">7:00 PM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Lava Show Vík</div>
+      <div class="card-notes">Real molten lava poured live — one of Iceland's most unique experiences. Book at lavashow.com/vik.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Lava+Show+Vík+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">⚠️ Safety</span></div>
+      <div class="card-title-row"><span class="type-badge type-note">📌 Note</span></div>
+      <div class="card-title">Wave Safety — Reynisfjara &amp; Dyrholaey</div>
+      <div class="card-notes">Check safetravel.is before visiting. Sneaker waves at Reynisfjara are genuinely dangerous — NEVER turn your back on the ocean. Watch the traffic light system at beach entrance.</div>
+    </div>
+  </div>
+
+  <!-- JUNE 7 -->
+  <div class="day-view" id="view-jun7">
+    <div class="day-header iceland">
+      <div class="day-title">🇮🇸 Sunday June 7 — Return to Reykjavík</div>
+      <div class="day-subtitle">Secret Lagoon · Geysir · Þingvellir</div>
+    </div>
+    <div class="hotel-banner">
+      <div class="hotel-info">
+        <div class="hotel-label">🏨 Tonight's Hotel</div>
+        <div class="hotel-name">Sandhotel · Reykjavík</div>
+      </div>
+      <a class="map-btn green" href="https://www.google.com/maps/search/?api=1&query=Sandhotel+Reykjavík+Iceland" target="_blank">📍 Map</a>
+    </div>
+
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~9:00 AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Depart Vík West on Route 1</div>
+      <div class="card-notes">~1.5 hrs to Flúðir / Secret Lagoon.</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">10:00 AM</span><span class="booked-badge">✓ Booked</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Secret Lagoon (Gamla Laugin)</div>
+      <div class="card-notes">Iceland's oldest natural swimming pool — uncrowded, warm, affordable. Natural geyser bubbles beside the pool. Book at secretlagoon.is.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Secret+Lagoon+Gamla+Laugin+Flúðir+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~11:45 AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Drive North 15 min to Geysir</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">12:30 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Geysir Hot Springs — FREE</div>
+      <div class="card-notes">Watch Strokkur erupt every 5–10 min. Stay for several eruptions. The original Geysir is largely dormant — Strokkur is the star.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Geysir+Hot+Springs+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">2:30 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Þingvellir National Park</div>
+      <div class="card-notes">Walk between the North American & Eurasian tectonic plates. Almannagjá gorge walk — flat, easy, dramatic for all ages.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Þingvellir+National+Park+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">5:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Arrive Reykjavík — Check In &amp; Drop Rental Car</div>
+      <div class="card-notes">Drop off rental car at Keflavík International Airport (allow time for this detour) or city location.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Sandhotel+Reykjavík+Iceland" target="_blank">📍 Sandhotel</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~6:00 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">101 Reykjavík Street Food</div>
+      <div class="card-notes">Fish & chips and lobster soup. Open Sundays 11am–10pm. Early dinner — early night before morning flight.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=101+Reykjavík+Street+Food+Iceland" target="_blank">📍 Open in Google Maps</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- JUNE 8 -->
+  <div class="day-view" id="view-jun8">
+    <div class="day-header iceland">
+      <div class="day-title">🇮🇸→🏠 Monday June 8 — Fly Home</div>
+      <div class="day-subtitle">KEF → SEA → SFO</div>
+    </div>
+
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">Early AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Transfer to Keflavík Airport (KEF)</div>
+      <div class="card-notes">~45 min from Reykjavík city center by Flybus or taxi. Allow plenty of time.</div>
+      <div class="card-footer">
+        <a class="maps-link green" href="https://www.google.com/maps/search/?api=1&query=Keflavík+International+Airport+KEF+Iceland" target="_blank">📍 KEF Airport</a>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~10:40 AM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Fly KEF → SEA &nbsp;(FI 685, ~8 hrs)</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~11:45 AM SEA</span></div>
+      <div class="card-title-row"><span class="type-badge type-meal">🍽️ Meal</span></div>
+      <div class="card-title">Land in Seattle — Lunch</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">~1:50 PM</span></div>
+      <div class="card-title-row"><span class="type-badge type-transit">✈️ Transit</span></div>
+      <div class="card-title">Fly SEA → SFO &nbsp;(AS 680)</div>
+    </div>
+    <div class="activity-card">
+      <div class="card-top"><span class="card-time">🏠</span></div>
+      <div class="card-title-row"><span class="type-badge type-activity">📍 Activity</span></div>
+      <div class="card-title">Home Sweet Home!</div>
+      <div class="card-notes">What an adventure. 🎉</div>
+    </div>
+  </div>
+
+  <!-- PRACTICAL TIPS -->
+  <div class="day-view" id="view-tips">
+    <div class="day-header neutral">
+      <div class="day-title">📌 Practical Tips</div>
+      <div class="day-subtitle">12 things to know before you go</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-header" onclick="toggleTip(this)">
+        <span class="tip-topic">🌅 Midnight Sun</span><span class="tip-chevron">▼</span>
+      </div>
+      <div class="tip-body">June = nearly 24-hour daylight in Iceland. Bring blackout sleep masks for the kids — the bright nights will confuse everyone's internal clock.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-header" onclick="toggleTip(this)">
+        <span class="tip-topic">🧥 Iceland Weather</span><span class="tip-chevron">▼</span>
+      </div>
+      <div class="tip-body">Expect 50–55°F with wind and possible rain in June. Pack waterproof jackets and layers every day. The lava tunnel is 0–4°C inside — keep a warm layer accessible in the car.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-header" onclick="toggleTip(this)">
+        <span class="tip-topic">⚠️ Wave Safety</span><span class="tip-chevron">▼</span>
+      </div>
+      <div class="tip-body">Waves at Reynisfjara are genuinely dangerous — sneaker waves have swept people away. NEVER turn your back on the ocean. Watch the traffic light system at the beach entrance.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-header" onclick="toggleTip(this)">
+        <span class="tip-topic">🐴 Horse Ride Ages</span><span class="tip-chevron">▼</span>
+      </div>
+      <div class="tip-body">Standard 1-hr Classic Tour: minimum age 10. 30-min Family Tour: minimum age 6. Book both simultaneously and flag that you want them run at the same time so the family isn't separated.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-header" onclick="toggleTip(this)">
+        <span class="tip-topic">🐦 Puffin Boat</span><span class="tip-chevron">▼</span>
+      </div>
+      <div class="tip-body">Do NOT book the RIB speedboat — minimum age 10. Book the standard wooden boat (Elding or Special Tours) — both kids are fine on that. ~1 hour, departs Old Harbour.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-header" onclick="toggleTip(this)">
+        <span class="tip-topic">🎟️ Copenhagen Card</span><span class="tip-chevron">▼</span>
+      </div>
+      <div class="tip-body">If doing multiple paid attractions, check copenhagencard.com — covers Rosenborg, canal boats, metro & more. May save money for a family of 4.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-header" onclick="toggleTip(this)">
+        <span class="tip-topic">🚗 Driving Iceland</span><span class="tip-chevron">▼</span>
+      </div>
+      <div class="tip-body">Route 1 (Ring Road) is paved and easy. GPS works well. Check road.is for conditions before each day. F-roads (highland tracks) are NOT on your route — don't take them with a standard rental car.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-header" onclick="toggleTip(this)">
+        <span class="tip-topic">💳 Currency</span><span class="tip-chevron">▼</span>
+      </div>
+      <div class="tip-body">Denmark uses DKK, Iceland uses ISK. Cards accepted almost everywhere in both countries. Cash is rarely needed.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-header" onclick="toggleTip(this)">
+        <span class="tip-topic">🚉 Denmark Transit App</span><span class="tip-chevron">▼</span>
+      </div>
+      <div class="tip-body">For all Denmark public transit (trains and buses to Billund), use rejseplanen.dk or the Rejseplanen app. Enter full journey for real-time combined train + bus options.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-header" onclick="toggleTip(this)">
+        <span class="tip-topic">🐴 Horse Stable SatNav</span><span class="tip-chevron">▼</span>
+      </div>
+      <div class="tip-body">Vík Horse Adventure stable is on Smiðjuvegur 6. Access is through the Orkan petrol station opposite Hotel Kría. SatNav may try to route you down a steep gravel bank — ignore it.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-header" onclick="toggleTip(this)">
+        <span class="tip-topic">🦅 Dyrholaey Puffins</span><span class="tip-chevron">▼</span>
+      </div>
+      <div class="tip-body">The lighthouse area may be restricted before early July. The viewpoint and cliffs are open regardless. Puffins are best seen early morning before they head out to sea.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-header" onclick="toggleTip(this)">
+        <span class="tip-topic">🧱 Lego House vs Legoland</span><span class="tip-chevron">▼</span>
+      </div>
+      <div class="tip-body">These are separate tickets and very different experiences — Lego House is creative and hands-on, Legoland is a theme park. Not redundant. Book Lego House timed entry in advance; it sells out.</div>
+    </div>
+  </div>
+
+</div><!-- end .main -->
+
+<script>
+  const tabs = document.querySelectorAll('.nav-tab');
+  const views = document.querySelectorAll('.day-view');
+
+  function showView(viewId) {
+    views.forEach(v => v.classList.remove('active'));
+    tabs.forEach(t => t.classList.remove('active-dk', 'active-is', 'active-neutral'));
+    const target = document.getElementById('view-' + viewId);
+    if (target) target.classList.add('active');
+    const tab = document.querySelector(`[data-view="${viewId}"]`);
+    if (tab) {
+      const country = tab.dataset.country;
+      tab.classList.add(country === 'dk' ? 'active-dk' : country === 'is' ? 'active-is' : 'active-neutral');
+      tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => showView(tab.dataset.view));
+  });
+
+  function toggleTip(header) {
+    header.parentElement.classList.toggle('open');
+  }
+
+  // Auto-select today's tab if within trip dates
+  const today = new Date();
+  const y = today.getFullYear(), m = today.getMonth(), d = today.getDate();
+  const dayMap = [
+    { view: 'may30', y: 2025, m: 4, d: 30 },
+    { view: 'may31', y: 2025, m: 4, d: 31 },
+    { view: 'jun1',  y: 2025, m: 5, d: 1  },
+    { view: 'jun2',  y: 2025, m: 5, d: 2  },
+    { view: 'jun3',  y: 2025, m: 5, d: 3  },
+    { view: 'jun4',  y: 2025, m: 5, d: 4  },
+    { view: 'jun5',  y: 2025, m: 5, d: 5  },
+    { view: 'jun6',  y: 2025, m: 5, d: 6  },
+    { view: 'jun7',  y: 2025, m: 5, d: 7  },
+    { view: 'jun8',  y: 2025, m: 5, d: 8  },
+  ];
+  const match = dayMap.find(e => e.y === y && e.m === m && e.d === d);
+  showView(match ? match.view : 'overview');
+</script>
+</body>
+</html>
